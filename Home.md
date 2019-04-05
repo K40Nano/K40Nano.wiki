@@ -1,7 +1,7 @@
 
 # Documentation
 
-Contributions to this project may require a certain amount of understanding of the formatting used. While the goal is to make that understanding not required for the programmer or end user. They should be able to simply add the module, import NanoPlotter and then send it a bunch of commands and have it just work. Contributing to the core of the project or fixing a bug or misunderstanding or improving it or porting it to another language, may require a much more in depth understanding, so I have documented the format to the best of my understanding. 
+Contributions to this project in the future may require a certain amount of understanding of the formatting used. While the goal of this project is to make that understanding not required for the programmer or end user, and they should be able to simply add the module, import NanoPlotter and then send it a bunch of commands and have it just work. Contributing to the core of the project or fixing a bug or misunderstanding or improving it or porting it to another language, may require a more in depth understanding, so I have documented the format to the best of my understanding. 
 
 
 LHYMICRO-GL Format
@@ -37,4 +37,109 @@ Calling "S1P" triggers instant execution ignores any commands that occur after t
 
 ![nano-new](https://user-images.githubusercontent.com/3302478/50664116-de28be80-0f60-11e9-8e7d-ca4cf5c5f6ba.png)
 
+# Speed Codes
 
+The units in the LHYMICRO-GL speed code have particular bands/gears which use different equations. It's unknown why it is implemented this way or why or how these equations come about. It the accuracy of these values is also unknown. They are largely emulated from the chinese software but there are many errors in that software. Doing real-world physical timing the device speed would be the only way to prove the values, or to know precisely how the device is doing this. However, as is, these equations can be used to convert between values and speeds.
+
+The gear 0 isn't a real gearing. Rather in these gear-1 values, but the formatting of the speed code is `CV<speedcode>1C` where the appended C actually results in a slowed value seemingly with a changed slope of 1/12 the gearing slope.
+
+The fundamental units within the speed code value is the period, the time between steps. All values are linearly related to the delay between ticks. The K40 is controlled with a stepper motor and the speed a stepper motor travels at is the result of the time between ticks. We are dealing with a 1000 dpi stepper motor, so, for example, to travel at 1 inch a second requires that the device tick at 1 kHz. This speed requires a delay 1 ms between ticks.
+
+
+## Encoding
+The speed codes are in the form `CV<SpeedCode><Gearing><Stepping><Diagonal Correction>C?` for boards M1, M2, B1, B2.
+
+Speed codes are in the form `CV<SpeedCode><Gearing>` for boards A, B, M, as these later boards do not require diagonal corrections.
+
+The speed code values are encoded as a 16 bit number which broken up into two 3-digit ascii strings between 0-255. For a value of `36176`, we encode this as `141` for the high bits and `80` for the low bits. In hex, `36174` equals 0x8D50 and 0x8D is 141 and 0x50 is 80 So the resulting speed code is `141080`. If we're using gearing 1 this would be encoded as `CV1410801`.
+
+The stepping is a 3-digit ascii number between 0 and 128 which is used as a factor for the diagonal corrections.
+
+The diagonal correction values are encoded just as the 16 bit number of the speed code is encoded (two 3-digit ascii numbers, denoting a 16 bit value). It denotes an added delay amount that is appended to the orthogonal delay amount, for when the device moves diagonally. 
+
+## Gearing Equations
+
+The calculated gearing equations where T is the millisecond delay between ticks, for various boards and speeds are as follows:
+
+* A, B, B1
+    * 0: 64752 - (T * 2000)
+    * 1: 64752 - (T * 2000)
+    * 2: 64752 - (T * 2000)
+    * 3: 64640 - (T * 2000)
+    * 4: 64512 - (T * 2000)
+* B2:
+    * 0: 64752 - (T * 2020)
+    * 1: 64752 - (T * 2020)
+    * 2: 64752 - (T * 24240)
+    * 3: 64640 - (T * 24240)
+    * 4: 64512 - (T * 24240)
+* M:
+    * 0: 60416 - (T * 12120)
+    * 1: 60416 - (T * 12120)
+    * 2: 60416 - (T * 12120)
+    * 3: 59904 - (T * 12120)
+    * 4: 59392 - (T * 12120)
+* M1:
+    * 0: 60416 - (T * 12120)
+    * 1: 60416 - (T * 12120)
+    * 2: 60416 - (T * 12120)
+    * 3: 59904 - (T * 12120)
+    * 4: 59392 - (T * 12120)
+* M2:
+    * 0: 65528 - (T * 1010)
+    * 1: 60416 - (T * 12120)
+    * 2: 60416 - (T * 12120)
+    * 3: 59904 - (T * 12120)
+    * 4: 59392 - (T * 12120)
+
+
+## Speeds for gearing:
+
+The typical breakdown of which gearing is used when depends on the speed requested. Some equations cannot logically denote some speeds. In some cases the value created will be negative. The Chinese software tended to bitshift the value anyway and put it in the higher-bit value as 1677???? as a negative 24 bit number. These are not actually accepted by the boards as correct values. Using some gearing at some speeds cause the device to be louder. The Chinese software used the following speeds to determine the correct gear to use. However, it is possible to use a different gear for many other valid speeds.
+
+* Non-Raster:
+    * 1: [0 - 25.4]
+    * 2: (25.4 - 60]
+    * 3: (60 - 127)
+    * 4: [127 - max)
+* Raster:
+    * 1: [0 - 25.4]
+    * 2: (25.4 - 127]
+    * 3: [127 - 320)
+    * 4: [320 - max)
+
+The optional suffix-C notation is seen when values fall below a given minimum, this minimum value changes between board utilized.
+* B2: [0 - 7)
+* M: [0 - 6)
+* M1: [0 - 6) or with raster [0 - 7)
+* M2: [0 - 7)
+
+The values for A, B, and B1 have a slope of 2000 and that can properly denote low values correctly and does not appear to use the C notation.
+
+## Speedcode Values
+The speedcode value is converted into two 3-digit ascii strings, but the value itself is derived from using a T value in terms of millisecond delay, in the correct gearing for the correct board. See the `Examples` section for examples.
+
+## Step Values
+The step value only given when there are diagonal corrections used by the speedcode is between 0 and 128 and usually it is the rounded-up value of the speed as expressed in mm/s so if we are going 1 inch a second, that's 25.4 mm/s which would give us a step value of 26. Which would be encoded as `026`. The step value is used as a factor which divides the diagonal correction.
+
+## Diagonal Corrections
+Since there is a horizontal and vertical stepper motor, they will, if given the same step-ticks, go at diagonal with the same delay as an orthogonal move. However this is a problem, a step of 1 mil horizontal and 1 mil vertical is actually a step of not 1 mil, but `sqrt(2)` mils. If both steps are made we have travelled 1.4142... mils rather than 1 mil. This means since laser's cut depth is a product of the time spend firing a lasering a particular point, diagonals will travel further over the same time and thus natively cut less deeply.
+
+The speed codes add in a factor to correct for this in the M1, M2, B1, and B2 boards. This value adds in an additional delay when moving in a diagonal move. This value is added on top of the orthogonal delay value denoted by the speedcode.
+
+This diagonal correction is calculated with the equation `diagonal_correction = R * -m * period_in_ms / S` where `R` is the ratio constant used and `m` is the slope in the gearing equation and `period_in_ms` is the amount of delay in the orthogonal value and `S` is the step value.
+
+### Examples
+
+If we want a speed of 0.5 inches a second, on an M2 board. That's is 12.7 mm/s which inside the first gear. So we are going to use the first gearing equation. We need 500 ticks a second, since we are moving 500 mils / second, so 0.5kHz gives us 2ms delay between ticks. Our use a T value is 2 ms so we plug that into the first gearing equation `60416 - (12120 * T)` so `60416 - (12120 * 2)`, `60416 - 24240` or 36176.
+
+In hex, `36174` equals 0x8D50 and 0x8D is 141 and 0x50 is 80 So the resulting speed code is `141080` we used gearing `1` so we'd encode `1` for gearing.
+
+Since M2 boards use horizontal corrections, we have to calculate that.
+
+We're going at 12.7 ms/s that'll give us a step value of 13 encoded as '013'.
+
+We need to calculate the value of the diagonal correction so use the equation `diagonal_correction = R * -m * period_in_ms / S` which is `0.4142 * 12120 * 2 / 13` or `772.32369...` which we'll call `772` which is 0x0304 in hex, 0x03 is 3 and 0x04 is 4 so this gets encoded as 003004 giving us a final speed code of:
+`CV1410801013003004`. 
+
+The value I used as the constant to calculate the horizontal correction is `sqrt(2) - 1` which is how much longer a diagonal is from a orthogonal. This has been checked empirically to be the correct factor however the automatic amount in the chinese software uses a ratio of `0.261199033289`. I do not know why the Chinese software does that. However this functionality is, at present, implemented exactly as it is in the Chinese software to perfectly duplicate their values.
