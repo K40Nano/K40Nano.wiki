@@ -5,13 +5,26 @@ Contributions to this project in the future may require a certain amount of unde
 
 The API requires mapping the permitted states and giving the user commands to get access those states. The API here is crafted to approximate the allowed states. 
 
+# K40 Nano Board Operations
+
+The K40 board connects via a USB wire.  It has an idVendor=0x1a86, and idProduct=0x5512. The device reads at address 0x82 and writes at address 0x2.
+
+The written data is 34 bytes of data, 30 bytes of payload prepended with 0xA6 0x00 and postpended with 2 bytes 0x00 and the CRC code. 
+
+The CRC is onewire CRC coded data across bytes [2-32).
+
+A packet may also consist of just 0xA0 (`HELLO`). When this happens the read will return a particular response code.
+
+* 206: `OK`. Everything is fine, we're ready.
+* 238: `BUSY`. Cannot accept a packet just now.
+* 207: `CRC_ERROR`. The CRC of that packet was wrong, and it was not processed.
+* 236: `TASK_COMPLETE`. The 'F' command was sent and the stuff the K40 was doing has finished.
+* 239: `POWER`. The board is just booting up or shutting off and doesn't have enough power.
+
 # LHYMICRO-GL Format
 
 There are primarily two different modes for the Nano board: default and compact (可压缩). These modes share some of the same commands and states, but work in some fundamentally different ways.
 
-
-### Distance Magnitude
-The distance magnitude can be a 3 digit number below 256, `|`, with `z` being a slightly special case of being +256 rather than +26 (`a`=1, `b`=2, etc). 
 
 ## Default Mode
 In default, we can set the speed, laser operation, and direction flags. We cannot unset the speed without a clear (unless there's an unknown command to clear speeds). All commands and states trigger at the end of of a block, this is in default, usually the command `N`. The final flagged state and magnitudes are executed. The X magnitude and Y magnitude are independent of each other and combine values at execution.
@@ -30,6 +43,10 @@ While we can set the values within the compact mode block, this is problematic w
 The `G` setting operates only within compact mode and triggers a step between 0-63 mills, which is set during default mode. It can be set again without harm. But, the `C` setting causes `G` to become void and there's no way to unset C without calling reset `@`. The `G` parameter triggers when we switch directional modes. So if we're going `B` (+X) and trigger a `T` command (-X). The step is triggered. If we gave a magnitude during this step, the distance applied to the step, and it is performed diagonally like an M command with that particular distance. If we wish to just make the given step set by the `G` we should always change direction flags without a distance. Also during the steps the laser state is always set to off. It has an implicit `U` command. The harmonic motion usually requires us to go B(somedistance)TD(somedistance)BD(somedistance)... this will cause us to go +X, then the switch to `T` from state `B` will cause a step, moving us in the currently set Y direction (`R` or `L`). Let's say the Y direction is R(+Y) and step distance is 10 `G010`), the state switch from 'B' to 'T' will step us +Y by 10 and turning off the laser. Then we turn the laser back on 'D' and go the somedistance -X (`T`) back. Then state change from `T` to `B` will move +Y by 10 again and turn the laser off, we turn it back on and repeat. This will cause the K40 to have parallel horizontal lines 10 mils apart.
 
 The step is the same in each direction, so if we do an `L` or `R` commands to change the vertical we will invoke the step operations (moving in the X direction, and turning off the laser) when we change the Y-direction currently set in `G` mode. This means we should be careful to set all the desired modes before entering the `S1E` Compact mode as we cannot change them with impunity within compact mode while steps are set. If `C` is set, the value of `G` is ignored and the direction state changes. 
+
+
+### Distance Magnitude
+The distance magnitude can be a 3 digit number below 256, `|`, with `z` being a slightly special case of being +256 rather than +26 (`a`=1, `b`=2, etc). 
 
 ## Commands
 
