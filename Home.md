@@ -148,7 +148,7 @@ The optional suffix-C notation is seen when values fall below a given minimum, t
 * M1: [0 - 6) or with raster [0 - 7)
 * M2: [0 - 7)
 
-The values for A, B, and B1 have a slope of 2000 and that can properly denote low values correctly and does not appear to use the C notation.
+The values for A, B, and B1 have a slope of 2000 and that can properly denote low values correctly and does not appear to use the C notation. The minimum value permitted with those values is 30Hz which is stated in an FAQ by the Chinese manufacturer to be the minimum allowed speed about 0.76 mm/s.
 
 ## Speedcode Values
 The speedcode value is converted into two 3-digit ascii strings, but the value itself is derived from using a T value in terms of millisecond delay, in the correct gearing for the correct board. See the `Examples` section for examples.
@@ -179,11 +179,14 @@ We need to calculate the value of the diagonal correction so use the equation `d
 The value I used as the constant to calculate the horizontal correction is `sqrt(2) - 1` which is how much longer a diagonal is from a orthogonal. This has been checked empirically to be the correct factor however the automatic amount in the chinese software uses a ratio of `0.261199033289`. I do not know why the Chinese software does that. However this functionality is, at present, implemented exactly as it is in the Chinese software to perfectly duplicate their values.
 
 ### Known Errors
-
-There are several known errors from the Chinese software which are duplicated in this description and in the K40Nano API.
+There are several known errors from the Chinese software which are duplicated in this description and in the K40Nano API. There is not a consensus as to whether these should be or how they could be corrected.
 
 The diagonal correction value constant ratio of `0.2611990` is wrong. `0.41421356` (sqrt(1)-1) is correct.
 
 Some speedcode values produced by Chinese software are negative. The boards cannot and does not validly permit negative values. The negative values are 24 bit numbers in the upper bits of the ascii string. This API copies this known flawed functionality.
 
 The value calculated for B2 at a speed of 9mm/s uses the equation 64752 - (T * 24240). 9mm is `0.35433` inches a second, thus we get a T value of 2.8222... which gives us `64753 - 68410.667` which is negative. The calculated value in the Chinese software for a B2 board at 9mm/s is invalid. This produces a speedcode `CV167772011821010006250` which is wrong. However a value of 2mm/s for a B2 board produces a valid value with suffix-C notation. The B2 numbers become invalid after the end of suffix-C at `7mm/s` until the first gear equation becomes valid at `9.50853mm/s` 
+
+M1 doesn't have suffix-C notation and the value zeroes out at 5.0955mm/s. So speed below this are not permitted, without becoming negative (which aren't allowed).
+
+The codes produced when using `G` harmonic movement at very low speeds where suffix-C notation would also be required are not permitted. As such, it uses the suffix-C slope, without the suffix, resulting in much faster speeds than are actually than are requested.
