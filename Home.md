@@ -176,3 +176,11 @@ We need to calculate the value of the diagonal correction so use the equation `d
 `CV1410801013003004`. 
 
 The value I used as the constant to calculate the horizontal correction is `sqrt(2) - 1` which is how much longer a diagonal is from a orthogonal. This has been checked empirically to be the correct factor however the automatic amount in the chinese software uses a ratio of `0.261199033289`. I do not know why the Chinese software does that. However this functionality is, at present, implemented exactly as it is in the Chinese software to perfectly duplicate their values.
+
+### Known Errors
+
+There are several known errors from the Chinese software which are duplicated in this description and in the K40Nano API. The value constant ratio of `0.2611990` is wrong. `0.4142` (sqrt(1)-1) is correct.
+
+Some speedcode values produced by Chinese software are negative. The boards cannot and do not validly permit negative values. The API copies this known flawed functionality. 
+
+The value calculated for B2 at a speed of 9mm/s uses the equation 64752 - (T * 24240). 9mm is `0.35433` inches a second, thus we get a T value of 2.8222... which gives us `64753 - 68410.667` which is negative. The calculated value in the Chinese software for a B2 board at 9mm/s is invalid. This produces a speedcode `CV167772011821010006250` which is wrong. However a value of 2mm/s for a B2 board produces a valid value with suffix-C notation. The B2 numbers become invalid after the end of suffix-C at `7mm/s` until the first gear equation becomes valid at `9.50853mm/s` 
