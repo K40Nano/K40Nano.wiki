@@ -20,6 +20,7 @@ A packet may also consist of just 0xA0 (`HELLO`). When this happens the read wil
 * 207: `CRC_ERROR`. The CRC of that packet was wrong, and it was not processed.
 * 236: `TASK_COMPLETE`. The 'F' command was sent and the stuff the K40 was doing has finished.
 * 239: `POWER`. The board is just booting up or shutting off and doesn't have enough power.
+* 204: `UNKNOWN_ERROR`. This can be produced by sending `FNSENSE` to the machine.
 
 # LHYMICRO-GL Format
 
@@ -179,8 +180,10 @@ The value I used as the constant to calculate the horizontal correction is `sqrt
 
 ### Known Errors
 
-There are several known errors from the Chinese software which are duplicated in this description and in the K40Nano API. The value constant ratio of `0.2611990` is wrong. `0.4142` (sqrt(1)-1) is correct.
+There are several known errors from the Chinese software which are duplicated in this description and in the K40Nano API.
 
-Some speedcode values produced by Chinese software are negative. The boards cannot and do not validly permit negative values. The API copies this known flawed functionality. 
+The diagonal correction value constant ratio of `0.2611990` is wrong. `0.41421356` (sqrt(1)-1) is correct.
+
+Some speedcode values produced by Chinese software are negative. The boards cannot and does not validly permit negative values. The negative values are 24 bit numbers in the upper bits of the ascii string. This API copies this known flawed functionality.
 
 The value calculated for B2 at a speed of 9mm/s uses the equation 64752 - (T * 24240). 9mm is `0.35433` inches a second, thus we get a T value of 2.8222... which gives us `64753 - 68410.667` which is negative. The calculated value in the Chinese software for a B2 board at 9mm/s is invalid. This produces a speedcode `CV167772011821010006250` which is wrong. However a value of 2mm/s for a B2 board produces a valid value with suffix-C notation. The B2 numbers become invalid after the end of suffix-C at `7mm/s` until the first gear equation becomes valid at `9.50853mm/s` 
