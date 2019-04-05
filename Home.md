@@ -102,7 +102,7 @@ The calculated gearing equations where T is the millisecond delay between ticks,
     * 4: 64512 - (T * 2000)
 * B2:
     * 0: 64752 - (T * 2020)
-    * 1: 64752 - (T * 2020)
+    * 1: 64752 - (T * 24240)
     * 2: 64752 - (T * 24240)
     * 3: 64640 - (T * 24240)
     * 4: 64512 - (T * 24240)
