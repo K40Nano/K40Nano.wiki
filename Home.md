@@ -144,9 +144,13 @@ The typical breakdown of which gearing is used when depends on the speed request
 
 The optional suffix-C notation is seen when values fall below a given minimum, this minimum value changes between board utilized.
 * B2: [0 - 7)
+* M2: [0 - 7)
+
+The B2 board is actually not valid between [7 - 9.50853] as using the first equation there causes negative values.
+
+The M and M1 boards do not have suffix-C notation and simply go negative below a certain point. In both cases it should be 5.0955mm/s.
 * M: [0 - 6)
 * M1: [0 - 6) or with raster [0 - 7)
-* M2: [0 - 7)
 
 The values for A, B, and B1 have a slope of 2000 and that can properly denote low values correctly and does not appear to use the C notation. The minimum value permitted with those values is 30Hz which is stated in an FAQ by the Chinese manufacturer to be the minimum allowed speed about 0.76 mm/s.
 
