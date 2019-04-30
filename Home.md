@@ -181,12 +181,12 @@ The value I used as the constant to calculate the horizontal correction is `sqrt
 ### Known Errors
 There are several known errors from the Chinese software which are duplicated in this description and in the K40Nano API. There is not a consensus as to whether these should be or how they could be corrected.
 
-The diagonal correction value constant ratio of `0.2611990` is wrong. `0.41421356` (sqrt(1)-1) is correct.
+* The diagonal correction value constant ratio of `0.2611990` is wrong. `0.41421356` (sqrt(1)-1) is correct.
 
-Some speedcode values produced by Chinese software are negative. The boards cannot and does not validly permit negative values. The negative values are 24 bit numbers in the upper bits of the ascii string. This API copies this known flawed functionality.
+* Some speedcode values produced by Chinese software are negative. The boards cannot and does not validly permit negative values. The negative values are 24 bit numbers in the upper bits of the ascii string. This API copies this known flawed functionality.
 
-The value calculated for B2 at a speed of 9mm/s uses the equation 64752 - (T * 24240). 9mm is `0.35433` inches a second, thus we get a T value of 2.8222... which gives us `64753 - 68410.667` which is negative. The calculated value in the Chinese software for a B2 board at 9mm/s is invalid. This produces a speedcode `CV167772011821010006250` which is wrong. However a value of 2mm/s for a B2 board produces a valid value with suffix-C notation. The B2 numbers become invalid after the end of suffix-C at `7mm/s` until the first gear equation becomes valid at `9.50853mm/s` 
+* The value calculated for B2 at a speed of 9mm/s uses the equation 64752 - (T * 24240). 9mm is `0.35433` inches a second, thus we get a T value of 2.8222... which gives us `64753 - 68410.667` which is negative. The calculated value in the Chinese software for a B2 board at 9mm/s is invalid. This produces a speedcode `CV167772011821010006250` which is wrong. However a value of 2mm/s for a B2 board produces a valid value with suffix-C notation. The B2 numbers become invalid after the end of suffix-C at `7mm/s` until the first gear equation becomes valid at `9.50853mm/s` 
 
-M1 doesn't have suffix-C notation and the value zeroes out at 5.0955mm/s. So speed below this are not permitted, without becoming negative (which aren't allowed).
+* M1 doesn't have suffix-C notation and the value zeroes out at 5.0955mm/s. So speed below this are not permitted, without becoming negative (which aren't allowed).
 
-The codes produced when using `G` harmonic movement at very low speeds where suffix-C notation would also be required are not permitted. As such, it uses the suffix-C slope, without the suffix, resulting in much faster speeds than are actually than are requested.
+* The codes produced when using `G` harmonic movement at very low speeds where suffix-C notation would also be required are not permitted. As such, it uses the suffix-C slope, without the suffix, resulting in much faster speeds than are actually than are requested.
