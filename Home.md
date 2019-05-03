@@ -95,6 +95,7 @@ The diagonal correction values are encoded just as the 16 bit number of the spee
 ## Gearing Equations
 
 The calculated gearing equations where T is the millisecond delay between ticks:
+When encoded they are sent as `65536 - V` 
 
 * A, B, B1
     1. 768 + 2000T
@@ -172,7 +173,7 @@ This diagonal correction is calculated with the equation `diagonal_correction = 
 
 ### Examples
 
-If we want a speed of 0.5 inches a second, on an M2 board. That's is 12.7 mm/s which inside the first gear. So we are going to use the first gearing equation. We need 500 ticks a second, since we are moving 500 mils / second, so 0.5kHz gives us 2ms delay between ticks. Our use a T value is 2 ms so we plug that into the first gearing equation `5120 + 12120T` so `5120 + 12120 * 2`, `29360` which is subtracted from the max ticks of 65536 '65536 - 29360' meaning we should encode the value `36176`.
+If we want a speed of 0.5 inches a second, on an M2 board. That's is 12.7 mm/s which inside the first gear. So we are going to use the first gearing equation. We need 500 ticks a second, since we are moving 500 mils / second, so 0.5kHz gives us 2ms delay between ticks. Our use a T value is 2 ms so we plug that into the first gearing equation `5120 + 12120T` so `5120 + 12120 * 2`, `29360` which is subtracted from the max ticks of 65536 `65536 - 29360` meaning we should encode the value `36176`.
 
 In hex, `36174` equals 0x8D50 and 0x8D is 141 and 0x50 is 80 So the resulting speed code is `141080` we used gearing `1` so we'd encode `1` for gearing.
 
