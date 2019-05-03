@@ -73,59 +73,62 @@ Calling `S1P` triggers instant execution ignoring any commands that occur after 
 
 # Speed Codes
 
-The units in the LHYMICRO-GL speed code have particular bands/gears which use different equations. It's unknown why it is implemented this way or why or how these equations come about. It the accuracy of these values is also unknown. They are largely emulated from the chinese software but there are many errors in that software. Doing real-world physical timing the device speed would be the only way to prove the values, or to know precisely how the device is doing this. However, as is, these equations can be used to convert between values and speeds.
+The units in the LHYMICRO-GL speed code have particular bands/gears which use slightly different equations. The accuracy of these values is also unknown. They are emulated from the chinese software but there are many errors in that software. Doing real-world physical timing the device speed would be the only way to prove the values. However, as is, these equations can be used to convert between values and speeds.
 
-The gear 0 isn't a real gearing. Rather in these gear-1 values, but the formatting of the speed code is `CV<speedcode>1C` where the appended C actually results in a slowed value seemingly with a changed slope of 1/12 the gearing slope.
+In suffix C notation the is scaled by a factor of 1/12th and sometimes the initial value changes. The gear value changes the initial tick value. The formatting of the speed code is `CV<speedcode>1C` where the appended C may or may not be present.
 
-The fundamental units within the speed code value is the period, the time between steps. All values are linearly related to the delay between ticks. The K40 is controlled with a stepper motor and the speed a stepper motor travels at is the result of the time between ticks. We are dealing with a 1000 dpi stepper motor, so, for example, to travel at 1 inch a second requires that the device tick at 1 kHz. This speed requires a delay 1 ms between ticks.
+The K40 Laser is controlled with a pair of stepper motors. Stepper motors work by moving 1 unit per tick. In this case the unit is 1/1000th of an inch. The speed a stepper motor travels is the result of the time between ticks. The smaller the time between ticks, the faster it moves. We are dealing with a 1000 dpi stepper motor, so, for example, to travel at 1 inch a second requires that the device tick at 1 kHz. This speed requires a delay 1 ms between ticks. The delay between ticks is controlled with a counter that counts the number of smaller ticks from the 21.1184 MHz processor until it reaches a threshold and sends the tick. This threshold is the fundamental unit of the speedcode.
 
+In the main speed code the value is subtracted from the maximum ticks of 65536. For the horizontal correction value the encoded value is multiplied by the Stepping and added to the count threshold.
 
 ## Encoding
 The speed codes are in the form `CV<SpeedCode><Gearing><Stepping><Diagonal Correction>C?` for boards M1, M2, B1, B2.
 
 Speed codes are in the form `CV<SpeedCode><Gearing>` for boards A, B, M, as these later boards do not require diagonal corrections.
 
-The speed code values are encoded as a 16 bit number which broken up into two 3-digit ascii strings between 0-255. For a value of `36176`, we encode this as `141` for the high bits and `80` for the low bits. In hex, `36174` equals 0x8D50 and 0x8D is 141 and 0x50 is 80 So the resulting speed code is `141080`. If we're using gearing 1 this would be encoded as `CV1410801`.
+The speed code values are encoded as a 16 bit number which broken up into two 3-digit ascii strings between 0-255. For a value of `36176`, we encode this as `141` for the high bits and `80` for the low bits. In hex, `36174` equals 0x8D50 and 0x8D is 141 and 0x50 is 80 So the resulting speed code is `141080`.
 
 The stepping is a 3-digit ascii number between 0 and 128 which is used as a factor for the diagonal corrections.
 
-The diagonal correction values are encoded just as the 16 bit number of the speed code is encoded (two 3-digit ascii numbers, denoting a 16 bit value). It denotes an added delay amount that is appended to the orthogonal delay amount, for when the device moves diagonally. 
+The diagonal correction values are encoded just as the 16 bit number of the speed code is encoded (two 3-digit ascii numbers, denoting a 16 bit value). It denotes an added delay amount that is appended to the orthogonal delay amount, when the device moves diagonally. 
 
 ## Gearing Equations
 
-The calculated gearing equations where T is the millisecond delay between ticks, for various boards and speeds are as follows, with zero points in mm/s:
+The calculated gearing equations where T is the millisecond delay between ticks:
 
 * A, B, B1
-    * 0: 64752 - (T * 2000), 0.78453175191499876451692611811218
-    * 1: 64752 - (T * 2000), 0.78453175191499876451692611811218
-    * 2: 64752 - (T * 2000), 0.78453175191499876451692611811218
-    * 3: 64640 - (T * 2000), 0.78589108910891089108910891089109
-    * 4: 64512 - (T * 2000), 0.7874503968253968253968253968254
-* B2:
-    * 0: 64752 - (T * 2020), 0.7923770694341487521620953792933
-    * 1: 64752 - (T * 24240), 9.5085248332097850259451445515196
-    * 2: 64752 - (T * 24240), 9.5085248332097850259451445515196
-    * 3: 64640 - (T * 24240), 9.525
-    * 4: 64512 - (T * 24240), 9.5438988095238095238095238095238
-* M:
-    * 0: 60416 - (T * 12120), 5.0954713983050847457627118644068
-    * 1: 60416 - (T * 12120), 5.0954713983050847457627118644068
-    * 2: 60416 - (T * 12120), 5.0954713983050847457627118644068
-    * 3: 59904 - (T * 12120), 5.1390224358974358974358974358974
-    * 4: 59392 - (T * 12120), 5.1833243534482758620689655172414
-* M1:
-    * 0: 60416 - (T * 12120), 5.0954713983050847457627118644068
-    * 1: 60416 - (T * 12120), 5.0954713983050847457627118644068
-    * 2: 60416 - (T * 12120), 5.0954713983050847457627118644068
-    * 3: 59904 - (T * 12120), 5.1390224358974358974358974358974
-    * 4: 59392 - (T * 12120), 5.1833243534482758620689655172414
-* M2:
-    * 0: 65528 - (T * 1010), 0.39149676474178976925894274203394
-    * 1: 60416 - (T * 12120), 5.0954713983050847457627118644068
-    * 2: 60416 - (T * 12120), 5.0954713983050847457627118644068
-    * 3: 59904 - (T * 12120), 5.1390224358974358974358974358974
-    * 4: 59392 - (T * 12120), 5.1833243534482758620689655172414
+    1. 768 + 2000T
+    2. 768 + 2000T
+    3. 896 + 2000T
+    4. 1024 + 2000T
+* B2: 
+    * C: 768 + 2020T
+    1. 768 + 24240T
+    2. 768 + 24240T
+    3. 896 + 24240T
+    4. 1024 + 24240T
+* M, M1
+    1. 5120 + 12120T
+    2. 5120 + 12120T
+    3. 5632 + 12120T
+    4. 6144 + 12120T
+* M2: 
+    * C: 8 + 1010T
+    1. 5120 + 12120T
+    2. 5120 + 12120T
+    3. 5632 + 12120T
+    4. 6144 + 12120T
 
+The initial values fall into concrete patterns:
+* 2 * 8 * 7 * 7
+* 2 * 8 * 8 * 7
+* 2 * 8 * 8 * 8
+
+and 
+
+* 2 * 10 * 256
+* 2 * 11 * 256
+* 2 * 12 * 256
 
 ## Speeds for gearing:
 
@@ -169,7 +172,7 @@ This diagonal correction is calculated with the equation `diagonal_correction = 
 
 ### Examples
 
-If we want a speed of 0.5 inches a second, on an M2 board. That's is 12.7 mm/s which inside the first gear. So we are going to use the first gearing equation. We need 500 ticks a second, since we are moving 500 mils / second, so 0.5kHz gives us 2ms delay between ticks. Our use a T value is 2 ms so we plug that into the first gearing equation `60416 - (12120 * T)` so `60416 - (12120 * 2)`, `60416 - 24240` or 36176.
+If we want a speed of 0.5 inches a second, on an M2 board. That's is 12.7 mm/s which inside the first gear. So we are going to use the first gearing equation. We need 500 ticks a second, since we are moving 500 mils / second, so 0.5kHz gives us 2ms delay between ticks. Our use a T value is 2 ms so we plug that into the first gearing equation `5120 + 12120T` so `5120 + 12120 * 2`, `29360` which is subtracted from the max ticks of 65536 '65536 - 29360' meaning we should encode the value `36176`.
 
 In hex, `36174` equals 0x8D50 and 0x8D is 141 and 0x50 is 80 So the resulting speed code is `141080` we used gearing `1` so we'd encode `1` for gearing.
 
@@ -189,7 +192,7 @@ There are several known errors from the Chinese software which are duplicated in
 
 * Some speedcode values produced by Chinese software are negative. The boards cannot and does not validly permit negative values. The negative values produced by the chinese software are 24 bit numbers in the upper bits of the ascii string. This API copies this known flawed functionality. However the control boards do not accept these values.
 
-* The value calculated for B2 at a speed of 9mm/s uses the equation `64752 - (T * 24240)`. `9mm/s` is `0.35433 in/s` (mm/25.4), thus we get a T value `(1/speed)` of `2.8222...` which gives us `64752 - 68410.667` which is negative. The calculated value in the Chinese software for a B2 board at `9mm/s` is invalid. This produces a speedcode `CV167772011821010006250` which is wrong. However a value of `2mm/s` for a B2 board produces a valid value with suffix-C notation. The B2 numbers become invalid after the end of suffix-C at `7mm/s` until the first gear equation becomes valid at `9.50853mm/s`. Extending the C notation above that limit may fix that problem. 
+* The value calculated for B2 at a speed of 9mm/s uses the equation `768 + 24240T`. `9mm/s` is `0.35433 in/s` (mm/25.4), thus we get a T value `(1/speed)` of `2.8222...` which gives us `768 + 68410.67` which is beyond the max 65536 delay. The calculated value in the Chinese software for a B2 board at `9mm/s` is invalid. This produces a speedcode `CV167772011821010006250` which is wrong. However a value of `2mm/s` for a B2 board produces a valid value with suffix-C notation. The B2 numbers become invalid after the end of suffix-C at `7mm/s` until the first gear equation becomes valid at `9.50853mm/s`. Extending the C notation above that limit may fix that problem. 
 
 * M and M1 boards do not have suffix-C notation (or no examples are produced by the chinese software) and the value zeroes out at 5.0955mm/s. So speed below this are not permitted, without becoming negative (which aren't allowed).
 
