@@ -187,7 +187,7 @@ We need to calculate the value of the diagonal correction so use the equation `d
 The value I used as the constant to calculate the horizontal correction is `sqrt(2) - 1` which is how much longer a diagonal is from a orthogonal. This has been checked empirically to be the correct factor however the automatic amount in the chinese software uses a ratio of `0.261199033289`. I do not know why the Chinese software does that. However this functionality is, at present, implemented exactly as it is in the Chinese software to perfectly duplicate their values.
 
 ### Known Errors
-There are several known errors from the Chinese software which are duplicated in this description and in the K40Nano API. There is not a consensus as to whether these should be or how they could be corrected.
+There are several known errors from the Chinese software which are duplicated and explained in this description and in the K40Nano API. The first flaw can be proven by burning sheets of paper and seeing that it does actually burn more consistently with the latter value. The others can be corrected by calling `validate_speed(mm_per_second, board, uses_raster_step=False)` with any proposed speed. This will return the nearest valid speed in mm_per_second for that particular Nano board.
 
 * The diagonal correction value constant ratio of `0.2611990` is wrong. `0.41421356` (sqrt(1)-1) is correct.
 
