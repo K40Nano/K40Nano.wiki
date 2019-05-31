@@ -1,0 +1,26 @@
+While the core idea behind K40Nano was to provide a solid interface API. Some care was taken to exactly duplicate some of the math and speedcode numbers and methods of the Chinese software. However, for something it's clear these measurements are wrong. For example, the diagonal correction ratio adds an additional 26% to for diagonal rather than orthogonal strokes but clearly `sqrt(2) - 1` or 41% is correct. These values differ by about 12% overall and as such can be hard to detect. This can be done by burning through sheets of paper. And checking the depth of the diagonal vs. orthogonal cuts.
+
+This means that the math in the Chinese software is suspect and as such needs to be verified. The conversion within K40Nano is precise with regard to correctly reflecting the speed requested to the chinese software and the speedcode it utilized. It is not however precise with regard the actual physical speeds. If the Chinese Software messed up the math, which they messed up elsewhere, it is impossible to detect this in software alone. It's entirely reasonable to know that 2 mm/s is the same in both the original software and K40Nano, however without physical measuring the actual speed this is not actually something we can know.
+
+Using a camera I conducted preliminary experiments on my Nano-M2 board, in each test I drew 1 inch square, the total travel distance is 4 inches:
+
+* 2mm/s should take 50.8 seconds.
+    * Experimental result: 55.1 ± 0.13 seconds
+    * This means it was travelling at 1.84392015 mm/s
+    * This is an error of 7.8039925 %
+* 5mm/s should take 20.32 seconds.
+    * Experimental result: 22.1 ± 0.13 seconds
+    * This means it was travelling at 4.59728507 mm/s
+    * This is an error of 8.0542986 %
+* 10mm/s should take 10.16 seconds.
+    * Experimental result: 10.28 ± 0.13 seconds
+    * This means it was travelling at 9.88326848 mm/s
+    * This is an error of 1.1673152 %
+* 20 mm/s should take 5.08 seconds.
+    * Experimental result: 5.13 ± 0.13 seconds.
+    * This means it was travelling at 19.8050682 mm/s
+    * This is an error of 0.974659 %
+
+Since I am using a camera at 30 frames per second, I have an error range of about 4 frames. That's about 0.13 seconds. In the case of the 10mm/s and 20mm/s times these are within those ranges. However the 2mm/s and 5mm/s values are so far outside the correct range and with much more time to average it out, that these speeds are almost certainly in error. The speed code equation changes at 7mm/s at the start of suffix-C notation. This means that speeds at that range are almost certainly in error. And seem to be ~8% slower than the advertised speed.
+
+This means further research is required.
