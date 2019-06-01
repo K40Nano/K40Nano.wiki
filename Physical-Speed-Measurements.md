@@ -40,6 +40,7 @@ This means further research is required.
 
 Which means the actual effective speed of these values is too fast by 42.522% or so.
 
+![requested vs.actual graph](https://user-images.githubusercontent.com/3302478/58743519-eee24100-83e7-11e9-9f22-cee1312a52bf.png)
 
 
 At speed, 25, varying the angles at the correct ratio of `sqrt(2) - 1`
