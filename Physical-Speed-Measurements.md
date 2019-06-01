@@ -38,7 +38,9 @@ This means further research is required.
 * 3 ,  (56976, 0, 4, 558, 0) , 184.20176506 ,  108.576592594 , 4.27466899975
 * 2 ,  (52701, 0, 3, 1116, 0) , 276.145143032 ,  72.425680859 , 2.85140475823
 
-Which means the actual effective speed of these values is too fast by 42.65% or so. This is really close to sqrt(2). Like if you naively measured the speed of the device over a diagonal distance and then divided the distance traveled which would be sqrt(2) longer but ignored that the same time to go orthogonal as diagonal given the two stepper motors just fire at the same time. You'd actually end up with matching numbers.
+Which means the actual effective speed of these values is too fast by 42.522% or so.
+
+
 
 At speed, 25, varying the angles at the correct ratio of `sqrt(2) - 1`
 * speed, angle, speed_code_values, time in seconds, mils / sec, mm/s, error.
