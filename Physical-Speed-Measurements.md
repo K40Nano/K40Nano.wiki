@@ -32,5 +32,10 @@ This means further research is required.
 * 10 ,  (29632, 1, 11, 730, 0) , 1102.64568996 ,  362.76385392 , 14.2820414929
 
 1.427 ... 1.426
+6 ,  (61253, 0, 7, 159, 0) , 92.182819128 ,  216.960168817 , 8.54173892978
+5 ,  (60398, 0, 6, 223, 0) , 110.673449993 ,  180.711814814 , 7.11463837851
+4 ,  (59114, 0, 5, 335, 0) , 138.305717945 ,  144.607181085 , 5.69319610571
+3 ,  (56976, 0, 4, 558, 0) , 184.20176506 ,  108.576592594 , 4.27466899975
+2 ,  (52701, 0, 3, 1116, 0) , 276.145143032 ,  72.425680859 , 2.85140475823
 
-Which means the actual effective speed of these values is too fast by 42.65% or so.
+Which means the actual effective speed of these values is too fast by 42.65% or so. This is really close to sqrt(2). Like if you naively measured the speed of the device over a diagonal distance and then divided the distance traveled which would be sqrt(2) longer but ignored that the same time to go orthogonal as diagonal given the two stepper motors just fire at the same time. You'd actually end up with matching numbers.
