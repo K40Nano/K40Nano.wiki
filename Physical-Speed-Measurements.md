@@ -142,7 +142,7 @@ Speed 10, sqrt(2) -1
 
 ![chinese v sqrt](https://user-images.githubusercontent.com/3302478/58768921-a85f2480-8556-11e9-9c8d-06eef105bb3a.png)
 
-##Conclusion
+## Conclusion
 
 From this we can see that while my number is better at 45 degrees being perfectly able to touch the midpoint line at the center, it is not better overall. The chinese value actually normalizes the error between the positive and negative amounts. Giving overall error below 2% whereas my version gives errors above 3%. Just because all the lines drawn are mixes of orthogonal and diagonal cuts, doesn't mean perfect orthogonal and diagonal line cuts are going to be best. The chinese value properly minimizes the overall error.
 
