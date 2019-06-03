@@ -57,6 +57,12 @@ Plugging this back into the original equation gives us an effective slope of abo
 
 ## Conclusion
 This research shows that the effective speeds given by the original chinese software are an error and as such implies that we should correct them. In order to be properly backwards compatible this means not touching the "A", "B", "B1", "B2", "M", "M1", "M2" designations. So the new corrected speeds will be called BOARD-XX where XX is the board designation. Without a physical A or B board to work with, these values will remain unknown (though 1440 and 2880 seem like the most likely candidates if they are off by the same amounts).
+python time_move.py 
+5 , (60398, 0, 6, 223, 0) , 433.68957305 , 181.558434634 , 4.61158174945 0.92231634989
+5 , (60398, 0, 6, 223, 0) , 434.17871213 , 181.353893685 , 4.60638641216 0.921277282432
+5 , (60398, 0, 6, 223, 0) , 434.143847942 , 181.368457421 , 4.60675633084 0.921351266168
+5 , (60398, 0, 6, 223, 0) , 434.224972963 , 181.334572866 , 4.60589566361 0.921179132722
+5 , (60398, 0, 6, 223, 0) , 434.197410107 , 181.346083987 , 4.60618804592 0.921237609184
 
 ***
 
