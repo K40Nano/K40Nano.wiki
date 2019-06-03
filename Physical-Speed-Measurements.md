@@ -62,9 +62,9 @@ This research shows that the effective speeds given by the original chinese soft
 
 # d_ratio tests
 
-##Initial Test
-
 The theory that the d_ratio should be `sqrt(2) - 1' rather than the default Chinese software value needs to be tested.
+
+##Initial Test
 
 The initial physical test was conducted by cutting hourglass shapes stacked sheets of paper and observing the difference in cut depth. This showed after a number of tests that the difference was very minor but that with the d_ratio at `sqrt(2) -1` rather than default, the cut depths were more consistent.
 
