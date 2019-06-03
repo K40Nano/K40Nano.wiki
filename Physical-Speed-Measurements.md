@@ -151,7 +151,7 @@ If you are only going to make diagonal and orthogonal cuts there's something to 
 There is room for some future research. The Chinese value is derived by measuring and averaging the value it must be using and calculating it accordingly. However, there is some ground for rederiving this value, or making an additional improvement. This problem relates closely to the problem of using bezier curves to simulate an arc. 
 
 See:
-*[Approximate a circle with cubic Bézier curves](http://spencermortensen.com/articles/bezier-circle/)
-*And my own research on the Bézier problem to improve on Mortensen's: [Approximating an arc with cubic bezier curves, yet another metric.](http://godsnotwheregodsnot.blogspot.com/2017/06/approximating-arc-with-cubic-bezier.html)
+* [Approximate a circle with cubic Bézier curves](http://spencermortensen.com/articles/bezier-circle/)
+* And my own research on the Bézier problem to improve on Mortensen's: [Approximating an arc with cubic bezier curves, yet another metric.](http://godsnotwheregodsnot.blogspot.com/2017/06/approximating-arc-with-cubic-bezier.html)
 
 We could, if we properly had the errors calculated, find a way to minimize the overall error rather than just the error-extrema. Which might be judged to be a superior value. However, these tests amply demonstrate what the Chinese value is doing, and as such, it's much more clever than I originally gave it credit for and it should remain in place.
