@@ -98,14 +98,14 @@ The calculated gearing equations where T is the millisecond delay between ticks:
 When encoded they are sent as `65536 - V` 
 
 * A, B, B1
-    1. 768 + 2000T
-    2. 768 + 2000T
+    1. 784 + 2000T
+    2. 784 + 2000T
     3. 896 + 2000T
     4. 1024 + 2000T
 * B2: 
-    * C: 768 + 2020T
-    1. 768 + 24240T
-    2. 768 + 24240T
+    * C: 784 + 2020T
+    1. 784 + 24240T
+    2. 784 + 24240T
     3. 896 + 24240T
     4. 1024 + 24240T
 * M, M1
