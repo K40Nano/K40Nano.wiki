@@ -2,6 +2,9 @@ While the core idea behind K40Nano was to provide a solid interface API. Some ca
 
 For completeness this needs to be checked with physical speed measurements. Rather than simply taking the word of the software. The conversion within K40Nano is precise with regard to correctly reflecting the speed requested to the Chinese Software and the speedcode it utilized. It is not however precise with regard the actual physical speeds. If the Chinese Software messed up the math, it is impossible to detect this in software alone. It's entirely reasonable to know that 2 mm/s is the same in both the Chinese Software and K40Nano, however without physical measuring the actual speed this is not actually something we can know.
 
+# Physical Speed Tests
+
+## Initial Test
 Using a camera I conducted preliminary experiments on my Nano-M2 board, in each test I drew 1 inch square, the total travel distance is 4 inches:
 
 * 2mm/s should take 50.8 seconds.
@@ -26,8 +29,7 @@ Since I am using a camera at 30 frames per second, I have an error range of abou
 
 This means further research is required.
 
-
-***
+## Substantive Test
 
 Conducting a much high sample size test.
 
@@ -53,14 +55,20 @@ Which means the actual effective speed of these values is too fast by 42.5% or s
 
 Plugging this back into the original equation gives us an effective slope of about 17280 rather than 12120. Unlike 12120 the number 17280 perfectly divides 22118400 the hz frequency of the chip used. Giving us exactly 1280. This means 10 cycles of 128 or 5 cycles of 256. As the tick ratio needed at 1 hz ticks for the stepper motor pulses. A bit of math that was not working in the previous iteration of the code.
 
-Conclusion:
+## Conclusion
 This research shows that the effective speeds given by the original chinese software are an error and as such implies that we should correct them. In order to be properly backwards compatible this means not touching the "A", "B", "B1", "B2", "M", "M1", "M2" designations. So the new corrected speeds will be called BOARD-XX where XX is the board designation. Without a physical A or B board to work with, these values will remain unknown (though 1440 and 2880 seem like the most likely candidates if they are off by the same amounts).
 
 ***
 
+# d_ratio tests
+
+##Initial Test
+
 The theory that the d_ratio should be `sqrt(2) - 1' rather than the default Chinese software value needs to be tested.
 
 The initial physical test was conducted by cutting hourglass shapes stacked sheets of paper and observing the difference in cut depth. This showed after a number of tests that the difference was very minor but that with the d_ratio at `sqrt(2) -1` rather than default, the cut depths were more consistent.
+
+## Scorch's Methodology
 
 However, Scorch devised a different test measuring the laser-on time given lines set to different angles. So not simply purely orthogonal or diagonal but actual angles normal people would cut, or various curves as simulated by line draw algorithms. It's clear that this will have a series of errors overall because the difference between a line simulated by a diagonals and orthogonal movements is going to be different than a true vector line.
 
@@ -133,6 +141,8 @@ Speed 10, sqrt(2) -1
 * 10 , 90 , (29632, 1, 11, 1159, 0) , 110.087687969 , 357.624006156 , 14.0796852817 1.40796852817
 
 ![chinese v sqrt](https://user-images.githubusercontent.com/3302478/58768921-a85f2480-8556-11e9-9c8d-06eef105bb3a.png)
+
+##Conclusion
 
 From this we can see that while my number is better at 45 degrees being perfectly able to touch the midpoint line at the center, it is not better overall. The chinese value actually normalizes the error between the positive and negative amounts. Giving overall error below 2% whereas my version gives errors above 3%. Just because all the lines drawn are mixes of orthogonal and diagonal cuts, doesn't mean perfect orthogonal and diagonal line cuts are going to be best. The chinese value properly minimizes the overall error.
 
