@@ -35,25 +35,22 @@ Conducting a much high sample size test.
 
 Speed requested, speedcode parse, time taken, mils/s, mm/s.
 
-* 50 ,  (54260, 2, 51, 31, 0) , 220.908967018 ,  1810.70060396 , 71.2874253528
-* 40 ,  (52719, 2, 41, 49, 0) , 276.245445967 ,  1447.98767125 , 57.0073886321
-* 30 ,  (50155, 2, 31, 86, 0) , 368.197537899 ,  1086.3733698 , 42.7706051103
-* 20 ,  (45023, 1, 21, 191, 0) , 551.818667173 ,  724.875803947 , 28.5384174782
-* 10 ,  (29632, 1, 11, 730, 0) , 1102.64568996 ,  362.76385392 , 14.2820414929
-All these values are off by a ratio of ~1.427 ... 1.426
+* 50 ,  (54260, 2, 51, 31, 0) , 220.908967018 ,  1810.70060396 , 45.9917705050564, 0.919835410101127
+* 40 ,  (52719, 2, 41, 49, 0) , 276.245445967 ,  1447.98767125 , 36.7788669892975, 0.919471674732436
+* 30 ,  (50155, 2, 31, 86, 0) , 368.197537899 ,  1086.3733698 , 27.593868692272, 0.919795623075735
+* 20 ,  (45023, 1, 21, 191, 0) , 551.818667173 ,  724.875803947 , 18.4118354778444, 0.920591773892217
+* 10 ,  (29632, 1, 11, 730, 0) , 1102.64568996 ,  362.76385392 , 9.21419691389303, 0.921419691389303
+* 6 ,  (61253, 0, 7, 159, 0) , 92.182819128 ,  216.960168817 , 5.5107853121128, 0.918464218685466
+* 5 ,  (60398, 0, 6, 223, 0) , 110.673449993 ,  180.711814814 , 4.5900776176376, 0.918015523527519
+* 4 ,  (59114, 0, 5, 335, 0) , 138.305717945 ,  144.607181085 , 3.67302041612884, 0.91825510403221
+* 3 ,  (56976, 0, 4, 558, 0) , 184.20176506 ,  108.576592594 , 2.75784396264297, 0.91928132088099
+* 2 ,  (52701, 0, 3, 1116, 0) , 276.145143032 ,  72.425680859 , 1.83961130042956, 0.919805650214782
 
-* 6 ,  (61253, 0, 7, 159, 0) , 92.182819128 ,  216.960168817 , 8.54173892978
-* 5 ,  (60398, 0, 6, 223, 0) , 110.673449993 ,  180.711814814 , 7.11463837851
-* 4 ,  (59114, 0, 5, 335, 0) , 138.305717945 ,  144.607181085 , 5.69319610571
-* 3 ,  (56976, 0, 4, 558, 0) , 184.20176506 ,  108.576592594 , 4.27466899975
-* 2 ,  (52701, 0, 3, 1116, 0) , 276.145143032 ,  72.425680859 , 2.85140475823
-All these values are off by a ratio of ~1.427 ... 1.426
+The average of these average speeds is 0.919493599053179 which is 8.0506400946821% slower than they should be.
 
-Which means the actual effective speed of these values is too fast by 42.5% or so.
+![requested-v-actual](https://user-images.githubusercontent.com/3302478/58852548-dbcfab00-864b-11e9-8e97-ce7161ee36c1.png)
 
-![requested vs.actual graph](https://user-images.githubusercontent.com/3302478/58743519-eee24100-83e7-11e9-9f22-cee1312a52bf.png)
-
-Plugging this back into the original equation gives us an effective slope of about 17280 rather than 12120. Unlike 12120 the number 17280 perfectly divides 22118400 the hz frequency of the chip used. Giving us exactly 1280. This means 10 cycles of 128 or 5 cycles of 256. As the tick ratio needed at 1 hz ticks for the stepper motor pulses. A bit of math that was not working in the previous iteration of the code.
+Plugging this back into the original equation gives us an effective slope 11144.2624205245 rather than 12120.
 
 ## Conclusion
 This research shows that the effective speeds given by the original chinese software are an error and as such implies that we should correct them. In order to be properly backwards compatible this means not touching the "A", "B", "B1", "B2", "M", "M1", "M2" designations. So the new corrected speeds will be called BOARD-XX where XX is the board designation. Without a physical A or B board to work with, these values will remain unknown (though 1440 and 2880 seem like the most likely candidates if they are off by the same amounts).
