@@ -189,8 +189,6 @@ The value I used as the constant to calculate the horizontal correction is `sqrt
 ### Known Errors
 There are several known errors from the Chinese software which are duplicated and explained in this description and in the K40Nano API. The first flaw can be proven by burning sheets of paper and seeing that it does actually burn more consistently with the latter value. The others can be corrected by calling `validate_speed(mm_per_second, board, uses_raster_step=False)` with any proposed speed. This will return the nearest valid speed in mm_per_second for that particular Nano board.
 
-* The diagonal correction value constant ratio of `0.2611990` is wrong. `0.41421356` (sqrt(1)-1) is correct.
-
 * Some speedcode values produced by Chinese software are negative. The boards cannot and does not validly permit negative values. The negative values produced by the chinese software are 24 bit numbers in the upper bits of the ascii string. This API copies this known flawed functionality. However the control boards do not accept these values.
 
 * The value calculated for B2 at a speed of 9mm/s uses the equation `768 + 24240T`. `9mm/s` is `0.35433 in/s` (mm/25.4), thus we get a T value `(1/speed)` of `2.8222...` which gives us `768 + 68410.67` which is beyond the max 65536 delay. The calculated value in the Chinese software for a B2 board at `9mm/s` is invalid. This produces a speedcode `CV167772011821010006250` which is wrong. However a value of `2mm/s` for a B2 board produces a valid value with suffix-C notation. The B2 numbers become invalid after the end of suffix-C at `7mm/s` until the first gear equation becomes valid at `9.50853mm/s`. Extending the C notation above that limit may fix that problem. 
