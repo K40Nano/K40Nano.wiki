@@ -102,7 +102,7 @@ The distance magnitude can be a 3 digit number below 256, `|`, with `z` being a 
 * [000-255], value
 * z, 255
 
-Note, these values are all added up, so you can slap anything together and it'll just be added to the magnitude, usually this is something like "zzzzzzzzzzzz" and a remainder like "|g".
+Note, these values are all added up, so you can slap anything together and it'll just be added to the magnitude, usually this is something like "zzzzzzzzzzzz" and a remainder like "|g". I'm not sure why they even use the | character, literally the | adds 25 but so does y. I should check whether | alone counts as a value.
 
 ## Commands
 
