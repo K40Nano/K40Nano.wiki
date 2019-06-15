@@ -48,6 +48,14 @@ The step is the same in each direction, so if we do an `L` or `R` commands to ch
 
 ### Distance Magnitude
 The distance magnitude can be a 3 digit number below 256, `|`, with `z` being a slightly special case of being +256 rather than +26 (`a`=1, `b`=2, etc). 
+* a, 1
+* a, 1
+* a, 1
+* a, 1
+* a, 1
+* a, 1
+* a, 1
+* a, 1
 
 ## Commands
 
