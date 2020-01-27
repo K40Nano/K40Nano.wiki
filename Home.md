@@ -1,3 +1,9 @@
+Newer version of this document exist and should be used.
+
+[https://github.com/meerk40t/meerk40t/wiki/Lhymicro-GL](https://github.com/meerk40t/meerk40t/wiki/Lhymicro-GL)
+
+
+***
 
 # Documentation
 
